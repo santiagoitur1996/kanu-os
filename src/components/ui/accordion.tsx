@@ -16,13 +16,13 @@ export function AccordionTrigger({ className, children, ...props }: React.Compon
     <A.Header className="flex">
       <A.Trigger
         className={cn(
-          "group flex flex-1 cursor-pointer items-center justify-between gap-6 py-5 text-left text-base font-semibold transition hover:text-forest [&[data-state=open]>svg]:rotate-45",
+          "group flex flex-1 cursor-pointer items-center justify-between gap-6 py-5 text-left text-base font-medium transition hover:text-petrol [&[data-state=open]>svg]:rotate-45",
           className,
         )}
         {...props}
       >
         {children}
-        <PlusIcon className="size-4 shrink-0 text-forest transition-transform duration-200" />
+        <PlusIcon className="size-4 shrink-0 text-petrol transition-transform duration-200" />
       </A.Trigger>
     </A.Header>
   );

@@ -2,12 +2,10 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import { toast } from "sonner";
-import { createSeed, DATA_VERSION, extendSchedule } from "./seed";
-import type { ActionResult, DemoState } from "./types";
+import { createSeed, DATA_VERSION } from "./seed";
+import type { ActionResult, DemoState, L10n, Lang } from "./types";
 
-const STORAGE_KEY = "kanu-os-demo";
-/** Si los datos tienen más de estos días, se regeneran para que la demo luzca actual. */
-const MAX_AGE_DAYS = 30;
+const STORAGE_KEY = "ih-studio-os-demo";
 
 let current: DemoState | null = null;
 const listeners = new Set<() => void>();
@@ -17,8 +15,7 @@ function read(): DemoState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as DemoState;
-      const ageDays = (Date.now() - new Date(parsed.seededAt).getTime()) / 864e5;
-      if (parsed.version === DATA_VERSION && ageDays < MAX_AGE_DAYS) return extendSchedule(parsed);
+      if (parsed.version === DATA_VERSION) return parsed;
     }
   } catch {
     // Almacenamiento no disponible (modo privado) o datos corruptos: se regenera.
@@ -51,7 +48,9 @@ export const demoStore = {
     emit();
   },
   reset() {
+    const prefs = current?.prefs;
     current = createSeed();
+    if (prefs) current.prefs = prefs;
     write(current);
     emit();
   },
@@ -81,17 +80,14 @@ export function useDemo(): DemoState | null {
 
 type Engine<T> = (state: DemoState) => { state: DemoState; result: ActionResult<T> };
 
-/**
- * Ejecuta una operación del motor sobre el estado actual.
- * `notify` muestra un toast con el resultado (útil en el Back Office).
- */
+/** Ejecuta una operación del motor sobre el estado actual. `notify` muestra el resultado en un toast. */
 export function useDemoAction() {
-  return useCallback(<T,>(fn: Engine<T>, opts: { notify?: boolean } = {}): ActionResult<T> => {
+  return useCallback(<T,>(fn: Engine<T>, opts: { notify?: boolean; success?: string } = {}): ActionResult<T> => {
     const before = demoStore.get();
     const { state, result } = fn(before);
     if (state !== before) demoStore.set(state);
     if (opts.notify) {
-      if (result.ok) toast.success(result.message);
+      if (result.ok) toast.success(opts.success ?? result.message);
       else toast.error(result.message);
     }
     return result;
@@ -100,5 +96,15 @@ export function useDemoAction() {
 
 export function resetDemo() {
   demoStore.reset();
-  toast.success("Datos de demostración restablecidos.");
+  toast.success("Demostración reiniciada · Demo reset");
+}
+
+const getLang = (): Lang => demoStore.get().prefs.lang;
+
+/** Traducción en línea: tr("Shop", "Tienda"). El idioma vive en el estado compartido (persistido). */
+export function useLang() {
+  const lang = useSyncExternalStore(demoStore.subscribe, getLang, () => "en" as Lang);
+  const tr = useCallback((en: string, es: string) => (lang === "es" ? es : en), [lang]);
+  const l = useCallback((v: L10n) => v[lang], [lang]);
+  return { lang, tr, l };
 }
