@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Instagram, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, AtSign, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -415,7 +415,7 @@ function Footer() {
         </div>
         <div className="space-y-2 text-sm md:col-span-3">
           <Link href="/portal" className="block text-ivory/70 hover:text-ivory">Acceso de clientes</Link>
-          <a href={BRAND.instagramUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-ivory/70 hover:text-ivory"><Instagram className="size-4" /> {BRAND.instagram}</a>
+          <a href={BRAND.instagramUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-ivory/70 hover:text-ivory"><AtSign className="size-4" /> {BRAND.instagram}</a>
         </div>
       </div>
       <p className="border-t border-ivory/10 px-5 py-5 text-center text-[0.68rem] text-ivory/45">Prototipo de demostración. Contenido, precios e imágenes de ejemplo.</p>

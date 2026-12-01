@@ -122,6 +122,7 @@ export const fmt = {
 
 export function relativeTime(value: string, now = new Date()): string {
   const diff = (now.getTime() - parseLocal(value).getTime()) / 1000;
+  if (diff > -180 && diff < 60) return "hace un momento";
   if (diff < 0) {
     const ahead = -diff;
     if (ahead < 3600) return `en ${Math.max(1, Math.round(ahead / 60))} min`;
