@@ -1,18 +1,70 @@
-# Kanu OS · Propuesta interactiva para Kanu Center
+# Iturbide Herrera Studio · Digital Commerce & Studio OS
 
-Aplicación web que combina, en una sola URL:
+Demostración comercial interactiva para proponer a **Iturbide Herrera Studio** una infraestructura digital propia: venta directa, internacionalización, control de producción artesanal y canal mayorista.
 
-1. **Propuesta comercial** (`/`): situación actual, ecosistema interactivo, antes y después, recorrido de las familias, beneficios, roadmap, inversión y simulador de ROI.
-2. **Modo presentación** (`/presentacion`): capítulos a pantalla completa para reuniones.
-3. **Nueva página web** (`/sitio`): propuesta visual del sitio de Kanu, con reservación de clase muestra.
-4. **Portal de padres** (`/portal`): experiencia mobile-first para reservar, pagar, cancelar y reprogramar.
-5. **Back Office** (`/admin`): dashboard, calendario, alumnos, finanzas, CRM y automatizaciones.
+> **No es un sistema productivo.** Pedidos, pagos, clientes, distribuidores, inventarios y métricas son ficticios. No se procesan pagos reales, no se conectan bases de datos ni servicios con credenciales, y no se guardan datos personales: todo vive en el navegador (LocalStorage).
 
-> Prototipo conceptual. Datos, precios, programas y métricas son ficticios. No procesa pagos reales, no envía mensajes y no guarda datos personales.
+## Seis experiencias conectadas
+
+| Ruta | Experiencia | Idioma |
+| --- | --- | --- |
+| `/` | **Propuesta comercial** (13 capítulos con navegación y progreso) | ES |
+| `/presentation` | **Modo presentación**: capítulos a pantalla completa, teclado (← → F ?), menú de demos | ES |
+| `/shop/*` | **E-commerce premium**: Home, Shop, Collections, Bespoke Art, Our Story, Trade Program, Stockists, Journal, Contact, My Orders, Checkout | EN / ES |
+| `/designer` | **Bespoke Designer**: configurador SVG con precio, ficha de producción y diseños guardados | EN / ES |
+| `/account` | **Client Portal**: seguimiento, aprobación de diseño, pagos, comprobantes, mensajes, rastreo y entrega | EN / ES |
+| `/studio/*` | **Studio Back Office**: Dashboard, Pedidos, Producción (Kanban), Inventario, Catálogo, CRM, Distribuidores, Finanzas, Logística | ES |
+| `/trade` | **Trade Portal** (IH Studio Trade Program): catálogo mayorista, mínimos, volumen, cotizaciones, consignación, liquidaciones y reportes | EN / ES |
+
+La barra oscura superior permite cambiar entre experiencias, abrir el modo presentación, ver el aviso de demostración y **reiniciar la demo**.
+
+## Recorrido sugerido para la reunión
+
+1. **Propuesta** → capítulo *Ecosistema* y *Personalización*.
+2. **Bespoke Designer** → diseña una pieza con nombre y dedicatoria → *Commission this piece*.
+3. **Checkout** → código `BESPOKE15`, moneda MXN, anticipo 50 %.
+4. **Studio → Producción** → avanza la ficha a *Diseño* y *Aprobación* (intenta avanzar sin aprobación: el sistema lo bloquea).
+5. **Client Portal** → aprueba el diseño y paga el saldo.
+6. **Producción → Logística** → empaque, genera guía (no permite enviar con saldo pendiente).
+7. **Client Portal** → ve la guía y confirma la entrega.
+8. **Trade Portal** → pedido mayorista (valida mínimos) → aparece en Producción y Finanzas (cuenta por cobrar).
+9. **Finanzas** → contribución marginal vs. utilidad neta, calculadora por obra y simulador.
+
+## Estado compartido y reglas de negocio
+
+- `src/lib/demo/types.ts` — modelo de datos único.
+- `src/lib/demo/engine.ts` — funciones puras que aplican las reglas. Al comprar una obra: crea el pedido, registra pagos simulados, genera fichas de producción, reserva materiales, descuenta piezas terminadas, emite tarjetas de regalo y actualiza bitácora, CRM y portal.
+  - Idempotencia en checkout y pedidos (sin duplicados).
+  - Sin inventarios negativos (piezas terminadas, materiales, consignación, tarjetas de regalo).
+  - Materiales: se reservan al crear la ficha y se consumen por etapa (papel/acuarela en elaboración, marcos en enmarcado, empaques en empaque). Las compras se asignan a faltantes.
+  - No se avanza de *Aprobación* sin aprobación de la clienta; no se envía con saldo pendiente (salvo crédito B2B) ni con piezas del pedido en taller.
+  - Cambios de etapa del Back Office se reflejan de inmediato en el portal de clientes y en el Trade Portal.
+- `src/lib/demo/selectors.ts` — estatus, saldos, KPIs y finanzas se **calculan**, no se duplican.
+- `src/lib/demo/store.ts` — persistencia en LocalStorage y sincronización entre pestañas.
+- `src/lib/demo/seed.ts` — datos ficticios centralizados; el historial se genera con el mismo motor para que sea coherente.
+- `src/lib/demo/art.ts` — paletas, marcos, tamaños, reglas de precio y lista de materiales del Bespoke Designer.
+- `src/lib/demo/commerce.ts` — países, envíos por zona, promociones, tarjetas de regalo y totales del carrito.
+- `src/lib/sim.ts` — simulador de crecimiento y calculadora de rentabilidad por obra.
+
+## Precios y supuestos
+
+- **Catálogo**: precios marcados como *referencia Etsy* están dentro del rango publicado (≈ $70–120 USD) y **deben validarse pieza por pieza**. Los títulos de piezas están inspirados en las categorías de la marca; no son listados reales.
+- **Hipotético**: tamaños adicionales, obra personalizada, mayoreo, envíos, promociones, tipo de cambio (configurable en Finanzas → Supuestos), comisiones y todos los escenarios del simulador.
+- **Casa Amariz** aparece solo como presencia comercial anunciada (Stockists); no se modelan sus condiciones ni se usa su identidad visual.
+- **Planes**: Digital Essentials $7,500 · Commerce & Studio $12,500 · International Growth $15,000 MXN mensuales + IVA. Infraestructura, licencias, almacenamiento, APIs y costos transaccionales por cuenta del cliente. Alcances y tiempos por validar.
+
+## Imágenes
+
+El repositorio no contiene fotografías del estudio. Todas las imágenes son **placeholders identificados** (“Imagen provisional”). Para sustituirlas:
+
+1. Copia la fotografía autorizada en `public/media/` (por ejemplo `public/media/dimensional-01.jpg`).
+2. En `src/config/media.ts` asigna `src: "/media/dimensional-01.jpg"` a la clave correspondiente.
+
+Las composiciones del Bespoke Designer son representaciones conceptuales generadas en SVG y se rotulan como tales; nunca se presentan como obras del estudio.
 
 ## Stack
 
-Next.js 16 (App Router) · React 19 · TypeScript estricto · Tailwind CSS 4 · componentes estilo shadcn/ui sobre Radix · Lucide · Recharts · Motion · LocalStorage.
+Next.js 16 (App Router, Cache Components) · React 19 · TypeScript estricto · Tailwind CSS 4 · componentes estilo shadcn/ui sobre Radix · Lucide · Recharts · Motion · LocalStorage · SVG.
 
 ## Ejecutar en local
 
@@ -42,68 +94,22 @@ npm run lint
 npm run test:engine
 ```
 
-`test:engine` ejecuta las pruebas del motor de reglas (cupos, duplicados, créditos, cancelaciones, lista de espera, reprogramación, pagos rechazados y clase muestra).
+`test:engine` valida la semilla y el flujo completo: personalizar → comprar → producir → aprobar → enviar → entregar; idempotencia; inventarios no negativos; mínimos mayoristas.
 
 ## Desplegar en Vercel
 
-1. Sube el proyecto a un repositorio de GitHub.
-2. En Vercel: **Add New → Project**, importa el repositorio. Vercel detecta Next.js automáticamente; no se necesitan variables de entorno.
+1. Sube el repositorio a GitHub.
+2. En Vercel: **Add New → Project** e importa el repositorio. Vercel detecta Next.js; no se requieren variables de entorno.
 3. Despliega y comparte la URL.
 
-Con la CLI: `npx vercel` y luego `npx vercel --prod`.
+Con la CLI:
 
-Las páginas se generan como estáticas; todo el estado de la demo vive en el navegador de cada persona.
-
-## Cómo funciona la demo
-
-- **Estado compartido.** Portal, sitio web y Back Office leen y escriben el mismo estado (`src/lib/demo/store.ts`), persistido en `localStorage`. Si abres el portal y el Back Office en dos pestañas, los cambios se sincronizan entre ellas.
-- **Motor de reglas** (`src/lib/demo/engine.ts`): funciones puras que aplican las reglas a cada acción: validan edad, cupo, duplicados y choques de horario; descuentan o devuelven créditos; registran pagos y reembolsos; avisan a la lista de espera; generan notificaciones y mensajes simulados.
-- **Política de cancelación**: con 12 horas o más de anticipación se devuelve el crédito o se reembolsa el pago; con menos, se marca como cancelación tardía. Recepción puede cancelar "sin cargo" como excepción.
-- **Pagos**: solo existen tarjetas de prueba (`•••• 4242` aprobada, `•••• 0002` rechazada). No hay campos para datos bancarios.
-- **Restablecer**: menú `···` de la barra superior → *Restablecer datos de demo* (también en la barra lateral del Back Office). Los datos se regeneran automáticamente si tienen más de 30 días, y el calendario se extiende solo para que siempre haya clases próximas.
-
-### Escenarios sugeridos para la reunión
-
-1. Portal → *Entrar* → reservar con crédito y ver cómo baja el saldo.
-2. Pagar una clase con la tarjeta `•••• 0002` para mostrar un rechazo.
-3. Unirse a la lista de espera de una clase llena.
-4. Abrir el Back Office: la reservación aparece en el calendario (etiqueta *Nueva*), en el expediente del alumno, en finanzas y en la bandeja de automatizaciones.
-5. Sitio web → *Reservar clase muestra*: crea el prospecto en el CRM y el cobro pendiente en finanzas.
-
-### Modo presentación
-
-`/presentacion` (o el botón *Modo presentación*). Teclas: `→`/`Espacio` siguiente, `←` anterior, `1–9` ir a capítulo, `Inicio`/`Fin`, `F` pantalla completa, `H` ocultar controles, `?` ayuda. El capítulo actual queda en la URL (`#3`).
-
-## Qué editar
-
-| Qué | Dónde |
-| --- | --- |
-| Colores de marca | `src/app/globals.css` (variables `--kanu-*` en `:root`) |
-| Inversión, roadmap y supuestos del ROI | `src/config/commercial.ts` |
-| Programas, paquetes, precios, horarios, instructoras y política de cancelación | `src/config/demo.ts` |
-| Fotografías reales | `src/config/media.ts` (coloca los archivos en `public/media/`) |
-| Datos ficticios (familias, historial, prospectos) | `src/lib/demo/seed.ts`; si cambias la estructura, sube `DATA_VERSION` |
-
-Mientras no haya fotografías autorizadas de Kanu, el sitio muestra ilustraciones identificadas como "Espacio para fotografía real de Kanu", para no presentar imágenes genéricas como si fueran las instalaciones.
-
-## Estructura
-
-```
-src/
-  app/                 rutas: /, /presentacion, /sitio, /portal, /admin/*
-  components/
-    proposal/          secciones de la propuesta y modo presentación
-    site/              nueva página web y reservación de clase muestra
-    portal/            portal de padres (pantallas, hojas, pagos de prueba)
-    admin/             Back Office
-    ui/                componentes base (estilo shadcn/ui)
-    shell/, brand/, charts/
-  config/              valores comerciales y catálogo de la demo
-  lib/demo/            tipos, semilla, motor de reglas, selectores y store
-tests/                 pruebas del motor de reglas
-reference/             HTML original usado como referencia
+```bash
+npx vercel
 ```
 
-## Siguientes pasos hacia producción (fuera de este prototipo)
+```bash
+npx vercel --prod
+```
 
-Base de datos y autenticación reales, pasarela de pagos, envío de WhatsApp/correo, roles de usuario y aviso de privacidad. El motor de reglas está separado de la interfaz para facilitar esa migración.
+Todas las rutas se generan como estáticas; el estado de la demo vive en el navegador de cada persona. Para empezar de cero usa **Reiniciar** en la barra superior.
