@@ -29,14 +29,14 @@ export function Dashboard() {
       <PageHeader title="Resumen del estudio" description="Resumen del estudio en tiempo real. Todo lo que ocurre en el portal y las galerías se refleja aquí al instante." />
 
       <div className="grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4">
-        <Stat label="Ingresos del mes" value={money(k.revenue)} sub={<span className={delta >= 0 ? "text-olive" : "text-danger"}>{delta >= 0 ? "▲" : "▼"} {percent(Math.abs(delta))} vs. mes anterior</span>} />
-        <Stat label="Sesiones reservadas este mes" value={String(k.bookedThisMonth)} sub={`${k.upcoming} sesiones próximas confirmadas`} />
-        <Stat label="Anticipos recibidos (mes)" value={money(k.deposits)} sub="Anticipos y pagos totales" />
+        <Stat label="Ingresos · 30 días" value={money(k.revenue)} sub={<span className={delta >= 0 ? "text-olive" : "text-danger"}>{delta >= 0 ? "▲" : "▼"} {percent(Math.abs(delta))} vs. 30 días previos</span>} />
+        <Stat label="Reservaciones · 30 días" value={String(k.bookedThisMonth)} sub={`${k.upcoming} sesiones próximas confirmadas`} />
+        <Stat label="Anticipos · 30 días" value={money(k.deposits)} sub="Anticipos y pagos totales" />
         <Stat label="Saldos pendientes" value={money(k.outstanding)} tone="danger" sub="Sesiones + fotografías adicionales" />
-        <Stat label="Nuevos clientes (mes)" value={String(k.newClients)} />
+        <Stat label="Nuevos clientes · 30 días" value={String(k.newClients)} />
         <Stat label="Galerías por entregar" value={String(k.toDeliver)} sub="Proyectos entre sesión y entrega" />
         <Stat label="Ticket promedio" value={money(k.avgTicket)} sub="Sesión + extras, últimos 90 días" />
-        <Stat label="Sesiones en el mes" value={String(k.sessionsThisMonth)} sub="Por fecha de sesión" />
+        <Stat label="Sesiones próximas · 30 días" value={String(k.sessionsThisMonth)} sub="Por fecha de sesión" />
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">

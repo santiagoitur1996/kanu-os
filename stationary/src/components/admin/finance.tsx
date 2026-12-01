@@ -10,7 +10,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input, NativeSelect } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AXIS, GRID, SERIES } from "@/config/chart";
-import { fmt, parseLocal, startOfMonth, toLocalDateTime } from "@/lib/dates";
+import { fmt, parseLocal, toLocalDateTime } from "@/lib/dates";
 import { addExpense } from "@/lib/demo/engine";
 import { clientName, profitabilityByService, revenueSeries } from "@/lib/demo/selectors";
 import { useAction } from "@/lib/demo/store";
@@ -29,7 +29,7 @@ export function Finance() {
   const [filter, setFilter] = useState<"all" | PaymentKind | "declined">("all");
   const [addOpen, setAddOpen] = useState(false);
   const [exp, setExp] = useState({ category: "Producción" as Expense["category"], description: "", amount: 0 });
-  const mStart = startOfMonth(now).getTime();
+  const mStart = now.getTime() - 30 * 864e5;
   const month = s.payments.filter((p) => p.status === "paid" && parseLocal(p.at).getTime() >= mStart);
   const sum = (k: PaymentKind[]) => month.filter((p) => k.includes(p.kind)).reduce((a, p) => a + p.amount, 0);
   const expenses = s.expenses.filter((e) => parseLocal(e.at).getTime() >= mStart).reduce((a, e) => a + e.amount, 0);
@@ -45,12 +45,12 @@ export function Finance() {
     <div>
       <PageHeader title="Finanzas" description="Anticipos, liquidaciones, ventas adicionales, reembolsos simulados, gastos y rentabilidad por tipo de sesión." actions={<Button onClick={() => setAddOpen(true)}><Plus /> Registrar gasto</Button>} />
       <div className="grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4 xl:grid-cols-7">
-        <Stat label="Anticipos (mes)" value={money(sum(["deposit", "full"]))} />
-        <Stat label="Liquidaciones (mes)" value={money(sum(["balance"]))} />
-        <Stat label="Ventas adicionales" value={money(sum(["extras", "products"]))} />
+        <Stat label="Anticipos (30 días)" value={money(sum(["deposit", "full"]))} />
+        <Stat label="Liquidaciones (30 días)" value={money(sum(["balance"]))} />
+        <Stat label="Ventas adicionales (30 días)" value={money(sum(["extras", "products"]))} />
         <Stat label="Reembolsos" value={money(-sum(["refund"]))} />
         <Stat label="Ingresos netos" value={money(net)} />
-        <Stat label="Gastos (mes)" value={money(expenses)} />
+        <Stat label="Gastos (30 días)" value={money(expenses)} />
         <Stat label="Utilidad operativa" value={money(net - expenses)} tone={net - expenses >= 0 ? "olive" : "danger"} />
       </div>
 

@@ -1,0 +1,2 @@
+Coloca aquí las fotografías autorizadas de Stationary (por ejemplo hero.jpg)
+y registra su ruta en src/config/media.ts:  src: "/media/hero.jpg"

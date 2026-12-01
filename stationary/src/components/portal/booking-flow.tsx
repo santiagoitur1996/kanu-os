@@ -150,7 +150,7 @@ export function BookingFlow({ s, clientId, initialPackageId, onDone, onViewSessi
   if (booking) return <Confirmation s={s} booking={booking} onSign={() => run((st, n) => signContract(st, booking.id, n), { notify: true })} onDone={onDone} onView={() => onViewSession(booking)} />;
 
   return (
-    <div className="pb-28">
+    <div className="pb-2">
       <div className="px-5 pt-6">
         <div className="flex items-center gap-2">
           {step > 0 ? (
@@ -293,7 +293,7 @@ export function BookingFlow({ s, clientId, initialPackageId, onDone, onViewSessi
       </AnimatePresence>
 
       {step > 0 ? (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ivory/95 backdrop-blur md:absolute">
+        <div className="sticky bottom-16 z-20 mt-8 border-t border-line bg-ivory/95 backdrop-blur">
           <div className="mx-auto flex max-w-[440px] items-center gap-4 px-5 py-3">
             <div className="flex-1">
               <p className="text-[0.68rem] text-ink-soft">{step === 4 ? "A pagar hoy" : "Total estimado"}</p>

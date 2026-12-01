@@ -21,11 +21,10 @@ function SceneShapes({ scene, c }: { scene: Scene; c: [string, string, string, s
     case "portrait":
       return (
         <>
-          <path d="M60 520 C70 400 130 360 200 352 C270 360 330 400 340 520Z" fill={shadow} />
-          <rect x="182" y="270" width="36" height="70" rx="16" fill={shadow} />
-          <ellipse cx="200" cy="215" rx="50" ry="62" fill={shadow} />
-          <path d="M150 200 C150 140 250 130 252 205 C240 170 170 165 150 200Z" fill={mid} opacity=".55" />
-          <ellipse cx="176" cy="215" rx="16" ry="40" fill={light} opacity=".18" />
+          <path d="M40 520 C52 410 112 362 172 352 L176 300 C160 290 150 262 150 224 C150 172 172 146 200 146 C228 146 250 172 250 224 C250 262 240 290 224 300 L228 352 C288 362 348 410 360 520Z" fill={shadow} />
+          <path d="M150 214 C150 160 180 138 204 140 C236 142 254 170 252 214 C240 182 222 168 200 168 C178 168 160 184 150 214Z" fill={shadow} opacity=".6" />
+          <ellipse cx="172" cy="226" rx="12" ry="34" fill={light} opacity=".16" />
+          <ellipse cx="320" cy="140" rx="70" ry="90" fill={mid} opacity=".25" />
         </>
       );
     case "window":

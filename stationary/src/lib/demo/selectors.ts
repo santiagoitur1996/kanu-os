@@ -1,6 +1,6 @@
 /** Lecturas derivadas del estado (indicadores, saldos, series para gráficas). */
 import { CATEGORIES, PROJECT_STAGES } from "@/config/studio";
-import { addDays, fmt, monthKey, parseLocal, startOfMonth, toLocalDateTime } from "@/lib/dates";
+import { addDays, fmt, monthKey, parseLocal, toLocalDateTime } from "@/lib/dates";
 import { bookingBalance, bookingPaid, galleryMath, getPackage, getService } from "./engine";
 import type { Booking, DemoState, ID, Project } from "./types";
 
@@ -37,8 +37,9 @@ export function projectBalance(s: DemoState, p: Project) {
 const paid = (s: DemoState) => s.payments.filter((p) => p.status === "paid");
 
 export function kpis(s: DemoState, now: Date) {
-  const mStart = startOfMonth(now).getTime();
-  const prevStart = startOfMonth(new Date(now.getFullYear(), now.getMonth() - 1, 1)).getTime();
+  // Ventanas móviles de 30 días: la demo luce igual cualquier día del mes.
+  const mStart = now.getTime() - 30 * 864e5;
+  const prevStart = now.getTime() - 60 * 864e5;
   const inMonth = (v: string, from = mStart, to = Infinity) => {
     const t = parseLocal(v).getTime();
     return t >= from && t < to;
@@ -51,7 +52,7 @@ export function kpis(s: DemoState, now: Date) {
   const upcoming = active.filter((b) => parseLocal(b.start).getTime() >= now.getTime());
   const outstanding = s.bookings.reduce((a, b) => a + bookingBalance(s, b), 0) + s.galleries.reduce((a, g) => a + galleryMath(s, g).due, 0);
   const bookedThisMonth = s.bookings.filter((b) => b.status !== "cancelled" && inMonth(b.createdAt)).length;
-  const sessionsThisMonth = s.bookings.filter((b) => b.status !== "cancelled" && inMonth(b.start, mStart, startOfMonth(new Date(now.getFullYear(), now.getMonth() + 1, 1)).getTime())).length;
+  const sessionsThisMonth = s.bookings.filter((b) => b.status !== "cancelled" && inMonth(b.start, now.getTime(), now.getTime() + 30 * 864e5)).length;
   const newClients = s.clients.filter((c) => {
     const first = s.bookings.filter((b) => b.clientId === c.id && b.status !== "cancelled").sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
     return first ? inMonth(first.createdAt) : inMonth(c.createdAt);

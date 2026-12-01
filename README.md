@@ -1,3 +1,5 @@
+> **Nota:** este repositorio también contiene **Stationary Studio OS** en la carpeta [`stationary/`](stationary/README.md), una aplicación independiente (en Vercel, usa `stationary` como *Root Directory*).
+
 # Kanu OS · Propuesta interactiva para Kanu Center
 
 Aplicación web que combina, en una sola URL:

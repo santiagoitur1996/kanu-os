@@ -41,7 +41,7 @@ export function AppBar() {
             <span className="text-[0.58rem] font-semibold uppercase tracking-[0.26em] text-ivory/55">Studio OS</span>
           </Link>
 
-          <nav aria-label="Experiencias de la demostración" className="flex min-w-0 flex-1 justify-center overflow-x-auto scrollbar-none">
+          <nav aria-label="Experiencias de la demostración" className="flex min-w-0 flex-1 justify-start overflow-x-auto scrollbar-none md:justify-center">
             <ul className="flex items-center gap-0.5">
               {EXPERIENCES.map((x) => {
                 const active = x.match(pathname);
