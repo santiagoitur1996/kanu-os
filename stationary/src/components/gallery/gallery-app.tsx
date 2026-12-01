@@ -23,8 +23,6 @@ function useHashId(): [string | null, (id: string | null) => void] {
   const [id, setId] = useState<string | null>(null);
   useEffect(() => {
     const read = () => setId(window.location.hash.slice(1) || null);
-    // Sincronización con la URL (sistema externo).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);

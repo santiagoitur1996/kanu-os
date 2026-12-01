@@ -27,7 +27,6 @@ export interface MediaItem {
 
 const P = 4 / 5;
 const L = 3 / 2;
-const S = 1;
 
 const lib: MediaItem[] = [
   { id: "hero", src: null, alt: "Retrato editorial con luz de ventana", scene: "window", tone: "linen", ratio: L },
