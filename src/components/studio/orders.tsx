@@ -13,7 +13,7 @@ import { frameById } from "@/lib/demo/art";
 import { countryByCode, lineUnitUSD } from "@/lib/demo/commerce";
 import { advanceJob, createManualOrder, nextStageOf, payPending, resolveRequest, sendMessage, type ManualOrderInput } from "@/lib/demo/engine";
 import { balanceUSD, CHANNEL_LABEL, jobsOf, orderEconomics, orderProgress, orderStage, STAGE_LABEL, STAGES } from "@/lib/demo/selectors";
-import { useDemo, useDemoAction } from "@/lib/demo/store";
+import { useDemo, useDemoAction, useIdempotencyKey } from "@/lib/demo/store";
 import type { Channel, DemoState, FrameId, Order } from "@/lib/demo/types";
 import { cn, formatDate, money, uid, usd } from "@/lib/utils";
 import { StudioLoading, StudioPage } from "./shell";
@@ -181,7 +181,7 @@ function ManualOrderDialog({ state, open, onOpenChange, onCreated }: { state: De
   const [items, setItems] = useState<ManualOrderInput["items"]>([{ productId: products[0]!.id, variantId: products[0]!.variants[0]!.id, frame: products[0]!.frames[0]!, qty: 1 }]);
   const [paid, setPaid] = useState(true);
   const [currency, setCurrency] = useState<"USD" | "MXN">("MXN");
-  const [key, setKey] = useState(() => uid("man"));
+  const idem = useIdempotencyKey("man");
   const total = items.reduce((t, i) => t + lineUnitUSD(state, { id: "x", kind: "product", ...i }) * i.qty, 0);
   const setItem = (idx: number, patch: Partial<ManualOrderInput["items"][number]>) =>
     setItems((cur) =>
@@ -203,9 +203,9 @@ function ManualOrderDialog({ state, open, onOpenChange, onCreated }: { state: De
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            const r = run((s) => createManualOrder(s, { channel, customerId, items, paid, method: channel === "etsy" ? "etsy" : "card", currency, idempotencyKey: key }), { notify: true });
+            const r = run((s) => createManualOrder(s, { channel, customerId, items, paid, method: channel === "etsy" ? "etsy" : "card", currency, idempotencyKey: idem.get() }), { notify: true });
             if (r.ok) {
-              setKey(uid("man"));
+              idem.renew();
               onOpenChange(false);
               onCreated(r.data.id);
             }

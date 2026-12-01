@@ -13,9 +13,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { frameById, SIZES } from "@/lib/demo/art";
 import { placeTradeOrder, reportConsignmentSale, requestQuote, respondQuote, validateTradeLines, wholesaleUnit } from "@/lib/demo/engine";
 import { balanceUSD, distributorReport, orderProgress, orderStage, STAGE_LABEL } from "@/lib/demo/selectors";
-import { useDemo, useDemoAction, useLang } from "@/lib/demo/store";
+import { useDemo, useDemoAction, useIdempotencyKey, useLang } from "@/lib/demo/store";
 import type { DesignSize, QuoteLine } from "@/lib/demo/types";
-import { formatDate, money, uid } from "@/lib/utils";
+import { formatDate, money } from "@/lib/utils";
 
 export function TradePortal() {
   const state = useDemo();
@@ -24,7 +24,7 @@ export function TradePortal() {
   const [distId, setDistId] = useState<string | null>(null);
   const [qty, setQty] = useState<Record<string, number>>({});
   const [note, setNote] = useState("");
-  const [key, setKey] = useState(() => uid("trd"));
+  const idem = useIdempotencyKey("trd");
   const [quote, setQuote] = useState<{ items: Record<string, number>; customTitle: string; customSize: DesignSize; customQty: number; notes: string }>({ items: {}, customTitle: "", customSize: "L", customQty: 0, notes: "" });
   const [sold, setSold] = useState<Record<string, number>>({});
 
@@ -53,11 +53,11 @@ export function TradePortal() {
   const active = d.status === "active";
 
   const submitOrder = () => {
-    const r = run((s) => placeTradeOrder(s, d.id, lines, key, note), { notify: true });
+    const r = run((s) => placeTradeOrder(s, d.id, lines, idem.get(), note), { notify: true });
     if (r.ok) {
       setQty({});
       setNote("");
-      setKey(uid("trd"));
+      idem.renew();
     }
   };
 

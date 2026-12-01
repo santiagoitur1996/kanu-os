@@ -53,12 +53,12 @@ export function Proposal() {
       <div className="fixed inset-x-0 top-10 z-40 h-px bg-transparent" aria-hidden>
         <div className="h-full bg-petrol transition-[width] duration-150" style={{ width: `${progress * 100}%` }} />
       </div>
-      <nav aria-label="Capítulos de la propuesta" className="fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 xl:block">
+      <nav aria-label="Capítulos de la propuesta" className="fixed right-3 top-1/2 z-30 hidden -translate-y-1/2 xl:block">
         <ol className="space-y-1.5">
           {CHAPTERS.map((c, i) => (
             <li key={c.id}>
               <a href={`#${c.id}`} className="group flex items-center justify-end gap-3" aria-current={active === c.id ? "true" : undefined}>
-                <span className={cn("text-[0.65rem] uppercase tracking-[0.14em] transition", active === c.id ? "text-charcoal opacity-100" : "text-ink-soft opacity-0 group-hover:opacity-100")}>
+                <span className={cn("text-[0.65rem] uppercase tracking-[0.14em] transition", active === c.id ? "text-charcoal" : "text-ink-soft", "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100")}>
                   {String(i).padStart(2, "0")} · {c.title}
                 </span>
                 <span className={cn("h-px transition-all", active === c.id ? "w-8 bg-charcoal" : "w-4 bg-line-strong group-hover:w-6")} />

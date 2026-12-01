@@ -34,8 +34,8 @@ export function Dashboard() {
       }
     >
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
-        <Kpi label="Ventas del mes" value={compact(k.salesThisMonth)} hint={`${delta >= 0 ? "+" : ""}${percent(delta)} vs. mes anterior`} tone={delta >= 0 ? "up" : "down"} />
-        <Kpi label="Pedidos (6 meses)" value={String(k.orderCount)} hint={`${k.ordersThisMonth} este mes`} />
+        <Kpi label="Ventas · 30 días" value={compact(k.salesThisMonth)} hint={`${delta >= 0 ? "+" : ""}${percent(delta)} vs. 30 días previos`} tone={delta >= 0 ? "up" : "down"} />
+        <Kpi label="Pedidos (6 meses)" value={String(k.orderCount)} hint={`${k.ordersThisMonth} en 30 días`} />
         <Kpi label="Ticket promedio" value={usd(k.avgTicket)} hint="USD, incluye envío" />
         <Kpi label="Piezas en producción" value={String(k.piecesInProduction)} hint={`${k.awaitingApproval} esperan aprobación`} />
         <Kpi label="Margen de contribución" value={percent(k.contributionMargin)} hint="Ventas − costos variables" />

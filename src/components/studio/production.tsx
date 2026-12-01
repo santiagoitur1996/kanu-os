@@ -196,15 +196,15 @@ export function ProductionBoard() {
                             <Package className="size-3" /> {j.materials.length} materiales
                           </div>
                         </dl>
-                        <div className="mt-3 flex gap-1.5">
-                          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setOpen(j.id)} aria-label={`Ficha ${j.code}`}>
-                            <FileText /> Ficha
-                          </Button>
+                        <div className="mt-3 grid gap-1.5">
                           {next ? (
-                            <Button size="sm" variant={blocked ? "outline" : "default"} className="h-7 flex-1 px-2" onClick={() => run((s) => advanceJob(s, j.id), { notify: true })} title={`Avanzar a ${STAGE_LABEL[next].es}`}>
-                              {STAGE_LABEL[next].es} <ArrowRight />
+                            <Button size="sm" variant={blocked ? "outline" : "default"} className="h-7 w-full justify-between px-2.5 text-[0.62rem] tracking-[0.08em]" onClick={() => run((s) => advanceJob(s, j.id), { notify: true })} title={`Avanzar a ${STAGE_LABEL[next].es}`}>
+                              <span className="truncate">{STAGE_LABEL[next].es}</span> <ArrowRight />
                             </Button>
                           ) : null}
+                          <Button size="sm" variant="ghost" className="h-7 w-full justify-start px-2 text-[0.62rem] tracking-[0.08em]" onClick={() => setOpen(j.id)} aria-label={`Ficha ${j.code}`}>
+                            <FileText /> Ficha de producción
+                          </Button>
                         </div>
                       </li>
                     );

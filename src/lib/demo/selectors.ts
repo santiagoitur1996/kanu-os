@@ -105,14 +105,18 @@ export function settlementSales(s: DemoState) {
 }
 
 export function dashboard(s: DemoState, now = new Date()) {
-  const months = monthsBack(6, now);
-  const thisMonth = months[months.length - 1]!;
-  const lastMonth = months[months.length - 2]!;
+  // Al inicio de mes la gráfica termina en el último mes completo para no mostrar un mes vacío.
+  const months = monthsBack(6, now.getDate() < 10 ? new Date(now.getFullYear(), now.getMonth() - 1, 15) : now);
   const econ = s.orders.map((o) => ({ o, e: orderEconomics(s, o) }));
   const cons = settlementSales(s);
 
-  const salesIn = (key: string) => econ.filter(({ o }) => monthKey(o.createdAt) === key).reduce((t, x) => t + x.e.salesUSD, 0) + cons.filter((c) => monthKey(c.at) === key).reduce((t, c) => t + c.netUSD, 0);
-  const ordersIn = (key: string) => s.orders.filter((o) => monthKey(o.createdAt) === key);
+  // Ventanas móviles de 30 días para los KPI (evita un "mes" vacío el día 1).
+  const inWindow = (iso: string, fromDays: number, toDays: number) => {
+    const age = (now.getTime() - new Date(iso).getTime()) / 864e5;
+    return age >= fromDays && age < toDays;
+  };
+  const salesIn = (from: number, to: number) => econ.filter(({ o }) => inWindow(o.createdAt, from, to)).reduce((t, x) => t + x.e.salesUSD, 0) + cons.filter((c) => inWindow(c.at, from, to)).reduce((t, c) => t + c.netUSD, 0);
+  const ordersIn = (from: number, to: number) => s.orders.filter((o) => inWindow(o.createdAt, from, to));
 
   const totalSales = econ.reduce((t, x) => t + x.e.salesUSD, 0) + cons.reduce((t, c) => t + c.netUSD, 0);
   const totalContribution = econ.reduce((t, x) => t + x.e.contributionUSD, 0) + cons.reduce((t, c) => t + c.netUSD * 0.55, 0);
@@ -157,9 +161,9 @@ export function dashboard(s: DemoState, now = new Date()) {
 
   return {
     months,
-    salesThisMonth: salesIn(thisMonth),
-    salesLastMonth: salesIn(lastMonth),
-    ordersThisMonth: ordersIn(thisMonth).length,
+    salesThisMonth: salesIn(-1, 30),
+    salesLastMonth: salesIn(30, 60),
+    ordersThisMonth: ordersIn(-1, 30).length,
     totalSales,
     orderCount,
     avgTicket: orderCount ? econ.reduce((t, x) => t + x.e.salesUSD, 0) / orderCount : 0,

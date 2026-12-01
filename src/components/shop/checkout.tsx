@@ -11,9 +11,9 @@ import { Field, Input, NativeSelect } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/misc";
 import { COUNTRIES, cartTotals, lineUnitUSD } from "@/lib/demo/commerce";
 import { checkout, setPrefs } from "@/lib/demo/engine";
-import { useDemo, useDemoAction, useLang } from "@/lib/demo/store";
+import { useDemo, useDemoAction, useIdempotencyKey, useLang } from "@/lib/demo/store";
 import type { Order } from "@/lib/demo/types";
-import { cn, money, uid } from "@/lib/utils";
+import { cn, money } from "@/lib/utils";
 import { PageLoading, usePrice } from "./store-shell";
 
 export function Checkout() {
@@ -22,7 +22,7 @@ export function Checkout() {
   const { tr, l, lang } = useLang();
   const price = usePrice();
   const demo = state?.customers.find((c) => c.id === state.demoCustomerId);
-  const [key, setKey] = useState(() => uid("chk"));
+  const idem = useIdempotencyKey("chk");
   const [form, setForm] = useState<{ name: string; email: string; line1: string; city: string; region: string; postal: string } | null>(null);
   const [promoInput, setPromoInput] = useState("");
   const [promo, setPromo] = useState("");
@@ -103,7 +103,7 @@ export function Checkout() {
     const r = run(
       (s) =>
         checkout(s, {
-          idempotencyKey: key,
+          idempotencyKey: idem.get(),
           customer: { name: f.name, email: f.email },
           shipTo: { name: f.name, line1: f.line1, city: f.city, region: f.region, postal: f.postal, country },
           currency,
@@ -118,7 +118,7 @@ export function Checkout() {
     setBusy(false);
     if (r.ok) {
       setPlaced(r.data);
-      setKey(uid("chk"));
+      idem.renew();
       window.scrollTo({ top: 0 });
     }
   };

@@ -222,7 +222,7 @@ export function Ecosystem() {
               <span className={cn("flex size-14 items-center justify-center rounded-full border transition md:size-16", active === n.id ? "border-clay bg-clay text-navy" : "border-ivory/30 bg-navy text-ivory")}>
                 <n.icon className="size-5" strokeWidth={1.4} />
               </span>
-              <span className="whitespace-nowrap text-[0.7rem] uppercase tracking-[0.14em]">{n.label}</span>
+              <span className="whitespace-nowrap bg-navy px-1.5 text-[0.7rem] uppercase tracking-[0.14em]">{n.label}</span>
             </button>
           ))}
         </div>

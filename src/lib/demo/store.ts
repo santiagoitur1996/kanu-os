@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { createSeed, DATA_VERSION } from "./seed";
 import type { ActionResult, DemoState, L10n, Lang } from "./types";
@@ -107,4 +107,20 @@ export function useLang() {
   const tr = useCallback((en: string, es: string) => (lang === "es" ? es : en), [lang]);
   const l = useCallback((v: L10n) => v[lang], [lang]);
   return { lang, tr, l };
+}
+
+/**
+ * Clave de idempotencia creada al primer envío (nunca durante el prerender).
+ * Reintentos del mismo envío reutilizan la clave; `renew` la descarta tras un pedido exitoso.
+ */
+export function useIdempotencyKey(prefix: string) {
+  const ref = useRef<string | null>(null);
+  const get = useCallback(() => {
+    ref.current ??= `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+    return ref.current;
+  }, [prefix]);
+  const renew = useCallback(() => {
+    ref.current = null;
+  }, []);
+  return { get, renew };
 }
