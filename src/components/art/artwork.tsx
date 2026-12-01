@@ -28,26 +28,34 @@ function layout(comp: Composition, count: number, W: number, H: number, seed: nu
   const cy = H / 2;
   const minSide = Math.min(W, H);
   if (comp === "radial") {
-    let placed = 0;
-    let ring = 0;
-    const centre = count % 2 === 1;
-    if (centre) {
-      els.push({ x: cx, y: cy, r: minSide * 0.085, rot: rand() * 360, c: 0, v: 0 });
-      placed = 1;
+    const centre = count % 2 === 1 || count < 5;
+    // Reparto en anillos: capacidad proporcional al radio.
+    const rings: number[] = [];
+    let left = count - (centre ? 1 : 0);
+    for (let ring = 1; left > 0; ring++) {
+      const n = Math.min(ring * 6 + (centre ? 0 : 2), left);
+      rings.push(n);
+      left -= n;
     }
-    while (placed < count) {
-      ring += 1;
-      const cap = ring * 6;
-      const n = Math.min(cap, count - placed);
-      const rad = (minSide * 0.42 * ring) / Math.max(1, Math.ceil(Math.sqrt(count / 3)));
-      const r = Math.max(minSide * 0.035, minSide * (0.075 - ring * 0.008));
-      const offset = rand() * Math.PI;
+    // Si el último anillo queda casi vacío, se redistribuye.
+    if (rings.length > 1 && rings[rings.length - 1]! < 3) {
+      const extra = rings.pop()!;
+      rings[rings.length - 1]! += extra;
+    }
+    const total = rings.length;
+    const step = (minSide * 0.4) / (total + (centre ? 0.35 : 0));
+    if (centre) els.push({ x: cx, y: cy, r: Math.min(step * 0.5, minSide * 0.09), rot: rand() * 360, c: 0, v: 0 });
+    rings.forEach((n, idx) => {
+      const ring = idx + 1;
+      const rad = step * (ring + (centre ? 0.35 : 0));
+      const arc = (2 * Math.PI * rad) / n;
+      const r = Math.min(step * 0.42, arc * 0.4) * (1 - idx * 0.06);
+      const offset = (idx % 2) * (Math.PI / n) - Math.PI / 2;
       for (let i = 0; i < n; i++) {
         const a = offset + (i / n) * Math.PI * 2;
-        els.push({ x: cx + Math.cos(a) * rad * (W / minSide) * 0.92, y: cy + Math.sin(a) * rad * (H / minSide) * 0.92, r, rot: (a * 180) / Math.PI + 90, c: ring, v: i });
+        els.push({ x: cx + Math.cos(a) * rad * Math.max(1, (W / minSide) * 0.9), y: cy + Math.sin(a) * rad * Math.max(1, (H / minSide) * 0.9), r, rot: (a * 180) / Math.PI + 90 + (rand() - 0.5) * 10, c: ring, v: i });
       }
-      placed += n;
-    }
+    });
   } else if (comp === "cascade") {
     for (let i = 0; i < count; i++) {
       const t = count === 1 ? 0.5 : i / (count - 1);

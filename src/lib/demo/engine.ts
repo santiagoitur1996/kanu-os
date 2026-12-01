@@ -93,16 +93,6 @@ function reserve(s: DemoState, bom: BomLine[]): JobMaterial[] {
   });
 }
 
-/** Libera reservas pendientes de un trabajo (no consumidas). */
-function release(s: DemoState, job: ProductionJob) {
-  for (const jm of job.materials) {
-    if (jm.consumed) continue;
-    const m = s.materials.find((x) => x.id === jm.materialId);
-    if (m) m.reserved = Math.max(0, round2(m.reserved - jm.reserved));
-    jm.reserved = 0;
-  }
-}
-
 /** Consume los materiales cuya etapa ya se alcanzó. Falla (sin cambios) si algún material es insuficiente. */
 function consumeUpTo(s: DemoState, job: ProductionJob, stage: Stage): string | null {
   const due = job.materials.filter((jm) => {
